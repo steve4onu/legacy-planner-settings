@@ -2,9 +2,7 @@ name: Update prices
 
 on:
   schedule:
-    # Every 30 minutes during NGX trading hours (Lagos 10:00–15:00 = 09:00–14:00 UTC), Monday–Friday
-    - cron: '0,30 9-14 * * 1-5'
-    # After the close and once at night, every day
+    # CBN rates and Brent oil only (no NGX prices from 30 Nov 2026): twice a day
     - cron: '20 15 * * *'
     - cron: '0 21 * * *'
   workflow_dispatch:
@@ -22,7 +20,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch NGX and CBN prices
+      - name: Fetch CBN rates and Brent oil
         run: python3 scripts/fetch_prices.py
       - name: Save prices.json
         run: |
