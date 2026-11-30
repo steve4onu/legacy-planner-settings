@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Fetch live NGX share/ETF prices, CBN exchange rates and the Brent oil price, and write prices.json.
+"""Fetch CBN exchange rates and the Brent oil price, and write prices.json.
+
+From planner 2.1.12 (30 Nov 2026) NGX share/ETF prices are NOT fetched or published
+(exchange market-data licensing). prices.json carries an empty "ngx" section.
 
 Run by the GitHub Action in this repository. The Legacy Portfolio Planner web app
 reads prices.json (GitHub serves it with CORS enabled, which the exchange's own
@@ -16,8 +19,6 @@ import json, os, re, sys, urllib.request, urllib.parse, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULTS = {
-    'ngx_equities_url': 'https://doclib.ngxgroup.com/REST/api/statistics/equities/?market=&sector=&orderby=&pageSize=300&pageNo=0',
-    'ngx_ticker_url': 'https://doclib.ngxgroup.com/REST/api/statistics/ticker',
     'fx_url': 'https://www.cbn.gov.ng/api/GetAllExchangeRates',
     'brent_fred_url': 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU',
     'brent_eia_url': 'https://www.eia.gov/dnav/pet/hist/RBRTED.htm',
@@ -111,28 +112,7 @@ def main():
     out_path = os.path.join(ROOT, 'prices.json')
     try: prev = json.load(open(out_path, encoding='utf-8'))
     except Exception: prev = {'ngx': {}, 'global': {}}
-    ngx, glob, notes = {}, {}, []
-    try:
-        for r in as_list(get_json(S('ngx_equities_url'))):
-            if not isinstance(r, dict): continue
-            sym = str(field(r, 'Symbol') or '').strip().upper()
-            close, prevc = num(field(r, 'ClosePrice')), num(field(r, 'PrevClosingPrice'))
-            p = close if close is not None else prevc
-            if sym and p is not None: ngx[sym] = {'price': p, 'prev': prevc, 'date': iso(field(r, 'TradeDate'))}
-        notes.append(f'{len(ngx)} NGX equities')
-    except Exception as e: notes.append(f'equities failed: {e}')
-    last = max([v['date'] for v in ngx.values() if v.get('date')] or [datetime.date.today().isoformat()])
-    try:
-        url = S('ngx_ticker_url')
-        url += ('&' if '?' in url else '?') + urllib.parse.urlencode({'$filter': "TickerType  eq 'ETPS'"})
-        n = 0
-        for r in as_list(get_json(url)):
-            if not isinstance(r, dict): continue
-            sym = str(field(r, 'SYMBOL') or '').strip().upper()
-            v, ch = num(field(r, 'Value')), num(field(r, 'PercChange'))
-            if sym and v is not None: ngx[sym] = {'price': v, 'prev': (v - ch) if ch is not None else None, 'date': last}; n += 1
-        notes.append(f'{n} ETPs')
-    except Exception as e: notes.append(f'ETPs failed: {e}')
+    glob, notes = {}, []
     try:
         latest = {}
         for r in as_list(get_json(S('fx_url'))):
@@ -163,11 +143,10 @@ def main():
         glob['BZ=F'] = {**brent, 'source': 'EIA'}
         notes.append(f"Brent (EIA) {brent['date']}")
     else: notes.append('Brent failed: ' + '; '.join(errs))
-    merged_ngx = {**prev.get('ngx', {}), **ngx}
     merged_glob = {**prev.get('global', {}), **glob}
-    if not ngx and not glob:
+    if not glob:
         print('Nothing fetched – keeping the previous file.', notes); return 0
-    data = {'generated_at': datetime.datetime.utcnow().replace(microsecond=0).isoformat() + 'Z', 'notes': '; '.join(notes), 'credits': CREDITS, 'ngx': dict(sorted(merged_ngx.items())), 'global': merged_glob}
+    data = {'generated_at': datetime.datetime.utcnow().replace(microsecond=0).isoformat() + 'Z', 'notes': '; '.join(notes), 'credits': CREDITS, 'ngx': {}, 'global': merged_glob}
     with open(out_path, 'w', encoding='utf-8') as f: json.dump(data, f, separators=(',', ':'))
     print('prices.json written:', data['notes'])
     return 0
