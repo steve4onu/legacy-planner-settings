@@ -9,5 +9,7 @@
   "app_download_url": "https://legacyportfolioplanner.com/download.html",
   "buy_url": "https://selar.com/y9v5psiv59",
   "annual_buy_url": "https://selar.com/f7b6x4n984",
-  "prices_json_url": "https://raw.githubusercontent.com/steve4onu/legacy-planner-settings/main/prices.json"
+  "prices_json_url": "https://raw.githubusercontent.com/steve4onu/legacy-planner-settings/main/prices.json",
+  "revoked_licences": [],
+  "revoked_licences_note": "Licence numbers (LPP-0123) or one issue (LPP-0123@2026-10-17) to withdraw. Read by app 2.1.15 and later on start-up and daily."
 }
