@@ -5,7 +5,7 @@
   "ngx_equities_url": "https://raw.githubusercontent.com/steve4onu/legacy-planner-settings/main/ngx-disabled.json",
   "ngx_ticker_url": "https://raw.githubusercontent.com/steve4onu/legacy-planner-settings/main/ngx-disabled.json",
   "fx_url": "https://www.cbn.gov.ng/api/GetAllExchangeRates",
-  "app_latest_version": "2.1.14",
+  "app_latest_version": "2.1.15",
   "app_download_url": "https://legacyportfolioplanner.com/download.html",
   "buy_url": "https://selar.com/y9v5psiv59",
   "annual_buy_url": "https://selar.com/f7b6x4n984",
